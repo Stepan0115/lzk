@@ -10,6 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "deploy": "npm run build && node scripts/deploy.mjs",
+    "build:apk": "powershell -NoProfile -ExecutionPolicy Bypass -File android/build-apk.ps1",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

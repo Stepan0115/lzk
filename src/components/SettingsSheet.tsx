@@ -1,6 +1,6 @@
-import { BellRing, RefreshCw, Send } from 'lucide-react';
+import { BellRing, Download, RefreshCw, Send } from 'lucide-react';
 import type { Density, Settings, ThemeMode } from '../types';
-import { APP_NAME, APP_TAGLINE, APP_VERSION, AUTHOR_URL } from '../lib/brand';
+import { ANDROID_APK_URL, APP_NAME, APP_TAGLINE, APP_VERSION, AUTHOR_URL } from '../lib/brand';
 import { AuthorLink } from './AuthorLink';
 import { Modal, Segmented, Switch } from './ui';
 
@@ -172,20 +172,18 @@ export function SettingsSheet({
         <section aria-label="О приложении">
           <h3 className="overline">О приложении</h3>
           <div className="mt-2 rounded-[var(--r-sm)] border border-[var(--line)] bg-[var(--field-bg)] p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="wordmark text-[21px]">
-                  Step11kk <span className="font-semibold text-[var(--muted)]">Weather</span>
-                </div>
-                <p className="caption mt-1.5">
-                  Версия {APP_VERSION} · {APP_TAGLINE}
-                </p>
-                <p className="mt-1.5 text-[14px]">
-                  Автор — <AuthorLink at />
-                </p>
-              </div>
+            <div className="wordmark text-[21px]">
+              Step11kk <span className="font-semibold text-[var(--muted)]">Weather</span>
+            </div>
+            <p className="caption mt-1.5">
+              Версия {APP_VERSION} · {APP_TAGLINE}
+            </p>
+            <p className="mt-1.5 text-[14px]">
+              Автор — <AuthorLink at />
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
               <a
-                className="btn btn-secondary btn-sm shrink-0"
+                className="btn btn-secondary btn-sm"
                 href={AUTHOR_URL}
                 target="_blank"
                 rel="noreferrer"
@@ -194,9 +192,21 @@ export function SettingsSheet({
                 <Send size={15} strokeWidth={1.5} aria-hidden="true" />
                 Telegram
               </a>
+              <a
+                className="btn btn-secondary btn-sm"
+                href={ANDROID_APK_URL}
+                download="Step11kk-Weather.apk"
+                aria-label="Скачать приложение Step11kk Weather в виде APK для Android"
+              >
+                <Download size={15} strokeWidth={1.5} aria-hidden="true" />
+                APK для Android
+              </a>
             </div>
             <p className="caption mt-3 max-w-[62ch]">
               {APP_NAME} запрашивает только геолокацию и уведомления — и только с вашего согласия. Доступ к SMS, контактам, камере и микрофону приложению не нужен.
+            </p>
+            <p className="caption mt-2 max-w-[62ch]">
+              Для Android есть установочный файл APK: это то же приложение в отдельном окне, всегда с актуальной версией сайта. Скачайте файл на телефоне и разрешите установку из этого источника.
             </p>
           </div>
         </section>

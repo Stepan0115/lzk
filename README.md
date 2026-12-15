@@ -44,6 +44,31 @@ npm run deploy     # build + публикация dist/ в ветку gh-pages
 
 > В `npm run dev` service worker отключён — офлайн-режим проверяйте через `npm run build && npm run preview`.
 
+## Android-приложение (APK)
+
+Для Android есть отдельный установочный файл — та же Step11kk Weather в полноэкранной обёртке (WebView):
+
+**https://stepan0115.github.io/lzk/download/Step11kk-Weather.apk** (или кнопка «APK для Android» в настройках приложения).
+
+- Требуется Android 7.0+ (minSdk 24), работает на телефонах и планшетах.
+- Внутри открывается опубликованный сайт, поэтому приложение всегда показывает актуальную версию — обновлять APK при каждой правке сайта не нужно.
+- Поддерживаются геолокация (системный запрос — только после нажатия «Разрешить» в карточке), выбор города, шторки (кнопка «Назад» закрывает открытую шторку), тёмная/светлая тема синхронизируется со статус-баром.
+- Без интернета показывается заглушка «Нет подключения» с кнопкой «Повторить»; когда сеть возвращается, страница перезагружается сама.
+- Системные уведомления в WebView недоступны (браузерный `Notification` там не поддерживается) — ежедневная сводка, как и раньше, появляется баннером при открытии приложения.
+- Внешние ссылки (Telegram, Open-Meteo) открываются в обычном браузере.
+
+Установка на телефоне: скачать APK по ссылке выше → открыть файл → разрешить установку из этого источника → «Установить». Play Market не нужен.
+
+### Сборка APK
+
+APK собирается без Android Studio и Gradle — напрямую инструментами Android SDK (`aapt2 → javac → d8 → zipalign → apksigner`). Нужны JDK 17 и Android SDK с пакетами `platforms;android-34` и `build-tools;34.0.0` (см. `android/README.md`).
+
+```bash
+npm run build:apk        # powershell -ExecutionPolicy Bypass -File android/build-apk.ps1
+```
+
+Скрипт создаёт `release/Step11kk-Weather-1.1.apk` и обновляет копию `public/download/Step11kk-Weather.apk`, которую публикует `npm run deploy`. При первой сборке создаётся ключ подписи `android/keystore/` — его нужно сохранить (в репозиторий он не попадает), иначе обновления придётся подписывать заново.
+
 ## На телефоне
 
 - **Закреплённая шапка** с названием, городом и переключателем темы — учитывает `safe-area` (вырез и «челку»), не уезжает при прокрутке.
@@ -114,6 +139,11 @@ src/
                                           # SettingsSheet, AuthorLink, states, ui
 scripts/make-icons.ps1                    # перегенерация PNG-иконок (PowerShell + System.Drawing)
 scripts/deploy.mjs                        # публикация dist/ на GitHub Pages (npm run deploy)
+android/
+  app/src/main/                           # Android-обёртка: MainActivity.java, манифест, ресурсы, офлайн-страница
+  build-apk.ps1                           # сборка APK (npm run build:apk), ключ — в android/keystore/ (не в git)
+  make-icons.ps1                          # иконки Android из public/icons/icon-512.png
+  README.md                               # требования к инструментам и подробности сборки
 DESIGN.md                                 # гайд по оформлению
 ```
 

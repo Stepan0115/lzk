@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Step11kk Weather — нет подключения</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color: #1b2027;
+        background:
+          radial-gradient(120% 90% at 85% 0%, rgba(255, 255, 255, 0.75), transparent 60%),
+          linear-gradient(180deg, #d6dae0 0%, #aeb5bf 52%, #8e97a3 100%);
+      }
+      .card {
+        width: 100%;
+        max-width: 420px;
+        padding: 24px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 24px 60px -28px rgba(20, 26, 34, 0.45);
+        -webkit-backdrop-filter: blur(24px) saturate(140%);
+        backdrop-filter: blur(24px) saturate(140%);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: rgba(27, 32, 39, 0.08);
+      }
+      .overline {
+        margin-top: 18px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.62;
+      }
+      h1 {
+        margin: 6px 0 0;
+        font-size: 22px;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+      }
+      p {
+        margin: 10px 0 0;
+        font-size: 15px;
+        line-height: 1.5;
+        opacity: 0.72;
+      }
+      button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 48px;
+        margin-top: 20px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 999px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        color: #f4f6f9;
+        background: #2a313a;
+        box-shadow: 0 12px 26px -14px rgba(20, 26, 34, 0.7);
+        cursor: pointer;
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          color: #eef1f5;
+          background:
+            radial-gradient(120% 90% at 85% 0%, rgba(120, 140, 165, 0.22), transparent 60%),
+            linear-gradient(180deg, #242b33 0%, #1a2027 55%, #11151a 100%);
+        }
+        .card {
+          background: rgba(48, 56, 66, 0.55);
+          border-color: rgba(255, 255, 255, 0.12);
+          box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.8);
+        }
+        .badge {
+          background: rgba(255, 255, 255, 0.08);
+        }
+        button {
+          color: #1b2027;
+          background: #dfe4ea;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="badge" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 2l20 20" />
+          <path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193" />
+          <path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07" />
+        </svg>
+      </div>
+      <div class="overline">Step11kk Weather</div>
+      <h1>Нет подключения</h1>
+      <p>
+        Не удалось загрузить приложение. Проверьте интернет — страница откроется сама, как только связь появится,
+        или нажмите «Повторить».
+      </p>
+      <button type="button" onclick="this.textContent='Загружаем…'; this.disabled=true; window.AndroidBridge && AndroidBridge.reload();">
+        Повторить
+      </button>
+    </main>
+  </body>
+</html>
