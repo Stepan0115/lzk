@@ -1,6 +1,6 @@
-/* lzk service worker: офлайн-оболочка приложения.
+/* Step11kk Weather service worker: офлайн-оболочка приложения.
    Данные прогноза кэшируются в localStorage на стороне приложения. */
-const CACHE = 'lzk-shell-v1';
+const CACHE = 'step11kk-weather-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {

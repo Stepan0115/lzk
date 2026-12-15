@@ -3,6 +3,7 @@ import type { Forecast, Settings } from '../types';
 import { localDateKey } from '../lib/format';
 import { STORAGE } from '../lib/storage';
 import { buildDailySummary } from '../lib/summary';
+import { APP_NAME } from '../lib/brand';
 
 interface Options {
   forecast: Forecast | null;
@@ -49,9 +50,9 @@ export function useDailySummary({ forecast, settings, cityId }: Options) {
 
       try {
         if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
-          new Notification('lzk · сводка на день', {
+          new Notification(`${APP_NAME} · сводка на день`, {
             body: summary,
-            tag: 'lzk-daily',
+            tag: 'step11kk-weather-daily',
             icon: `${import.meta.env.BASE_URL}icons/icon-192.png`,
           });
         }

@@ -37,7 +37,7 @@ export function SunCard({ forecast, className }: SunCardProps) {
   const dot = arcPoint(progress);
 
   return (
-    <section className={cn('glass card-pad', className)} aria-label="Солнце: восход и закат">
+    <section className={cn('glass card-pad min-w-0', className)} aria-label="Солнце: восход и закат">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="h2">Солнце</h2>
         <span className="caption tnum">Световой день {fmtDuration(dayLength)}</span>

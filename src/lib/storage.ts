@@ -1,11 +1,18 @@
 import type { CachedWeather, City, Settings } from '../types';
 
+/**
+ * Ключи localStorage. Префикс «lzk:» — исторический (первое имя приложения):
+ * оставлен, чтобы после переименования в Step11kk Weather не потерять
+ * сохранённые города, настройки и кэш прогноза у уже установленных копий.
+ */
 export const STORAGE = {
   settings: 'lzk:settings',
   cities: 'lzk:cities',
   selected: 'lzk:selected',
   summaryPrefix: 'lzk:summary:',
   cachePrefix: 'lzk:cache:',
+  geoPromptDone: 'lzk:prompt-geo',
+  notifyPromptDone: 'lzk:prompt-notify',
 } as const;
 
 export const DEFAULT_CITY: City = {

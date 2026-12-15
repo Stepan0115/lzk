@@ -9,7 +9,7 @@ interface SummaryBannerProps {
 
 export function SummaryBanner({ text, cityName, dateLabel, onDismiss }: SummaryBannerProps) {
   return (
-    <section className="glass-strong animate-rise mt-4 flex items-start gap-3 p-4 sm:p-5" role="status" aria-live="polite" aria-label="Сводка на день">
+    <section className="glass-strong animate-rise mt-4 flex min-w-0 items-start gap-3 p-4 sm:p-5" role="status" aria-live="polite" aria-label="Сводка на день">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)]" aria-hidden="true">
         <Sunrise size={20} strokeWidth={1.5} />
       </span>

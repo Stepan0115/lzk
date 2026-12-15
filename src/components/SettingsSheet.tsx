@@ -1,6 +1,7 @@
-import { BellRing, RefreshCw } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { BellRing, RefreshCw, Send } from 'lucide-react';
 import type { Density, Settings, ThemeMode } from '../types';
+import { APP_NAME, APP_TAGLINE, APP_VERSION, AUTHOR_URL } from '../lib/brand';
+import { AuthorLink } from './AuthorLink';
 import { Modal, Segmented, Switch } from './ui';
 
 interface SettingsSheetProps {
@@ -11,6 +12,9 @@ interface SettingsSheetProps {
   updatedAt: number | null;
   refreshing: boolean;
   onRefresh: () => void;
+  notificationsSupported: boolean;
+  notificationPermission: NotificationPermission;
+  onRequestNotifications: () => Promise<NotificationPermission>;
 }
 
 const THEME_OPTIONS: Array<{ value: ThemeMode; label: string }> = [
@@ -29,28 +33,25 @@ function fmtUpdatedAt(timestamp: number | null): string {
   return new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' }).format(new Date(timestamp));
 }
 
-export function SettingsSheet({ open, onClose, settings, onChange, updatedAt, refreshing, onRefresh }: SettingsSheetProps) {
-  const notificationsSupported = typeof window !== 'undefined' && 'Notification' in window;
-  const [permission, setPermission] = useState<NotificationPermission>(() =>
-    notificationsSupported ? Notification.permission : 'denied',
-  );
-
-  useEffect(() => {
-    if (open && notificationsSupported) setPermission(Notification.permission);
-  }, [open, notificationsSupported]);
-
+export function SettingsSheet({
+  open,
+  onClose,
+  settings,
+  onChange,
+  updatedAt,
+  refreshing,
+  onRefresh,
+  notificationsSupported,
+  notificationPermission: permission,
+  onRequestNotifications,
+}: SettingsSheetProps) {
   const requestPermission = async () => {
     if (!notificationsSupported) return;
-    try {
-      const result = await Notification.requestPermission();
-      setPermission(result);
-    } catch {
-      /* браузер отклонил запрос — останется статус «по умолчанию» */
-    }
+    await onRequestNotifications();
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Настройки" subtitle="Тема, плотность, сводка на день и данные">
+    <Modal open={open} onClose={onClose} title="Настройки" subtitle="Тема, плотность, сводка на день, данные и о приложении">
       <div className="flex flex-col gap-7">
         {/* Оформление */}
         <section aria-label="Оформление">
@@ -137,7 +138,7 @@ export function SettingsSheet({ open, onClose, settings, onChange, updatedAt, re
         </section>
 
         {/* Данные */}
-        <section aria-label="Данные и о приложении">
+        <section aria-label="Данные">
           <h3 className="overline">Данные</h3>
           <div className="mt-2 flex flex-col divide-y divide-[var(--line)]">
             <div className="flex items-center justify-between gap-4 py-3">
@@ -153,7 +154,12 @@ export function SettingsSheet({ open, onClose, settings, onChange, updatedAt, re
             <div className="py-3">
               <p className="caption max-w-[62ch]">
                 Последний ответ: {fmtUpdatedAt(updatedAt)}. Погода, качество воздуха и поиск городов —{' '}
-                <a className="underline decoration-[var(--line)] underline-offset-2 transition-colors hover:text-[var(--text)]" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+                <a
+                  className="author-link"
+                  href="https://open-meteo.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   Open-Meteo
                 </a>
                 . Название города по геолокации — BigDataCloud. Данные хранятся только на этом устройстве.
@@ -162,7 +168,38 @@ export function SettingsSheet({ open, onClose, settings, onChange, updatedAt, re
           </div>
         </section>
 
-        <p className="caption -mt-2">lzk 1.0 · личный дашборд погоды и одежды</p>
+        {/* О приложении */}
+        <section aria-label="О приложении">
+          <h3 className="overline">О приложении</h3>
+          <div className="mt-2 rounded-[var(--r-sm)] border border-[var(--line)] bg-[var(--field-bg)] p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="wordmark text-[21px]">
+                  Step11kk <span className="font-semibold text-[var(--muted)]">Weather</span>
+                </div>
+                <p className="caption mt-1.5">
+                  Версия {APP_VERSION} · {APP_TAGLINE}
+                </p>
+                <p className="mt-1.5 text-[14px]">
+                  Автор — <AuthorLink at />
+                </p>
+              </div>
+              <a
+                className="btn btn-secondary btn-sm shrink-0"
+                href={AUTHOR_URL}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Написать автору Step11kk в Telegram"
+              >
+                <Send size={15} strokeWidth={1.5} aria-hidden="true" />
+                Telegram
+              </a>
+            </div>
+            <p className="caption mt-3 max-w-[62ch]">
+              {APP_NAME} запрашивает только геолокацию и уведомления — и только с вашего согласия. Доступ к SMS, контактам, камере и микрофону приложению не нужен.
+            </p>
+          </div>
+        </section>
       </div>
     </Modal>
   );

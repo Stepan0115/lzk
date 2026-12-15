@@ -1,4 +1,5 @@
-# Генерация PNG-иконок для PWA в стиле DESIGN.md: холодный серо-стальной градиент + вордмарк lzk.
+# Генерация PNG-иконок для PWA в стиле DESIGN.md:
+# холодный серо-стальной градиент + двухстрочный вордмарк «Step11kk / WEATHER».
 # Запуск из корня проекта:  powershell -ExecutionPolicy Bypass -File scripts/make-icons.ps1
 Add-Type -AssemblyName System.Drawing
 
@@ -17,19 +18,76 @@ function New-RoundedPath([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) 
   return $path
 }
 
-function New-Icon([int]$size, [string]$fileName, [bool]$rounded, [double]$textScale = 0.36) {
-  $bmp = New-Object System.Drawing.Bitmap($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+function Get-LogoFamily {
+  # Inter Tight Heavy в системе может отсутствовать — берём лучший доступный гротеск
+  $installed = (New-Object System.Drawing.Text.InstalledFontCollection).Families | ForEach-Object { $_.Name }
+  foreach ($candidate in @('Inter Tight', 'Inter', 'Segoe UI', 'Arial')) {
+    if ($installed -contains $candidate) { return $candidate }
+  }
+  return 'Arial'
+}
+
+# Рисует строку по центру (CenterX, CenterY — середина высоты заглавных букв) с ручным трекингом
+function Draw-CenteredLine {
+  param(
+    [System.Drawing.Graphics]$Graphics,
+    [string]$Text,
+    [string]$Family,
+    [float]$FontSize,
+    [System.Drawing.FontStyle]$Style,
+    [float]$TrackingEm,
+    [float]$CenterX,
+    [float]$CenterY,
+    [System.Drawing.Brush]$Brush
+  )
+
+  $font = New-Object System.Drawing.Font($Family, $FontSize, $Style, [System.Drawing.GraphicsUnit]::Pixel)
+  $format = [System.Drawing.StringFormat]::GenericTypographic
+  $tracking = [float]($TrackingEm * $FontSize)
+
+  $widths = @()
+  foreach ($ch in $Text.ToCharArray()) {
+    $widths += $Graphics.MeasureString([string]$ch, $font, 10000, $format).Width
+  }
+  $totalWidth = ($widths | Measure-Object -Sum).Sum + $tracking * ($Text.Length - 1)
+
+  $emHeight = [float]$font.FontFamily.GetEmHeight($Style)
+  $ascent = [float]($font.FontFamily.GetCellAscent($Style) / $emHeight * $FontSize)
+  $capHeight = [float](0.72 * $FontSize)
+  $baseline = [float]($CenterY + $capHeight / 2)
+  $x = [float]($CenterX - $totalWidth / 2)
+  $y = [float]($baseline - $ascent)
+
+  for ($i = 0; $i -lt $Text.Length; $i++) {
+    $ch = [string]$Text[$i]
+    $Graphics.DrawString($ch, $font, $Brush, $x, $y, $format)
+    $x += $widths[$i] + $tracking
+  }
+
+  $font.Dispose()
+}
+
+function New-Icon {
+  param(
+    [int]$Size,
+    [string]$FileName,
+    [bool]$Rounded,
+    [double]$TextScale = 1.0,
+    [string]$Monogram = ''
+  )
+
+  $bmp = New-Object System.Drawing.Bitmap($Size, $Size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
   $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
   $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
   $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
 
-  $rect = New-Object System.Drawing.RectangleF(0, 0, $size, $size)
-  if ($rounded) {
+  $rect = New-Object System.Drawing.RectangleF(0, 0, $Size, $Size)
+  if ($Rounded) {
     $g.Clear([System.Drawing.Color]::Transparent)
-    $radius = [float]($size * 0.225)
-    $clip = New-RoundedPath 0 0 $size $size $radius
+    $radius = [float]($Size * 0.225)
+    $clip = New-RoundedPath 0 0 $Size $Size $radius
     $g.SetClip($clip)
   }
 
@@ -47,68 +105,58 @@ function New-Icon([int]$size, [string]$fileName, [bool]$rounded, [double]$textSc
 
   # мягкий белый блик сверху справа (как в многослойном фоне)
   $glowPath = New-Object System.Drawing.Drawing2D.GraphicsPath
-  $glowPath.AddEllipse([float]($size * 0.30), [float](-$size * 0.42), [float]($size * 1.15), [float]($size * 1.05))
+  $glowPath.AddEllipse([float]($Size * 0.30), [float](-$Size * 0.42), [float]($Size * 1.15), [float]($Size * 1.05))
   $glowBrush = New-Object System.Drawing.Drawing2D.PathGradientBrush($glowPath)
   $glowBrush.CenterColor = [System.Drawing.Color]::FromArgb(120, 255, 255, 255)
   $glowBrush.SurroundColors = @([System.Drawing.Color]::FromArgb(0, 255, 255, 255))
   $g.FillPath($glowBrush, $glowPath)
 
   # нижняя холодная тень
-  $shadeRect = New-Object System.Drawing.RectangleF(0, [float]($size * 0.55), $size, [float]($size * 0.45))
+  $shadeRect = New-Object System.Drawing.RectangleF(0, [float]($Size * 0.55), $Size, [float]($Size * 0.45))
   $shadeBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush($shadeRect, [System.Drawing.Color]::FromArgb(0, 72, 82, 96), [System.Drawing.Color]::FromArgb(90, 72, 82, 96), [float]90)
   $g.FillRectangle($shadeBrush, $shadeRect)
 
   # светлая кромка по краю
-  if ($rounded) {
-    $inset = [float]($size * 0.008)
-    $edge = New-RoundedPath $inset $inset ($size - 2 * $inset) ($size - 2 * $inset) ([float]($size * 0.225 - $inset))
-    $edgePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(95, 255, 255, 255), [float][Math]::Max(1, $size * 0.008))
+  if ($Rounded) {
+    $inset = [float]($Size * 0.008)
+    $edge = New-RoundedPath $inset $inset ($Size - 2 * $inset) ($Size - 2 * $inset) ([float]($Size * 0.225 - $inset))
+    $edgePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(95, 255, 255, 255), [float][Math]::Max(1, $Size * 0.008))
     $g.DrawPath($edgePen, $edge)
   }
 
-  # вордмарк lzk: Inter Tight Heavy в системе может отсутствовать — берём лучший доступный гротеск
-  $family = 'Segoe UI'
-  $installed = (New-Object System.Drawing.Text.InstalledFontCollection).Families | ForEach-Object { $_.Name }
-  foreach ($candidate in @('Inter Tight', 'Inter', 'Segoe UI', 'Arial')) {
-    if ($installed -contains $candidate) { $family = $candidate; break }
-  }
+  $family = Get-LogoFamily
 
-  $fontSize = [float]($size * $textScale)
-  $style = [System.Drawing.FontStyle]::Bold
-  $font = New-Object System.Drawing.Font($family, $fontSize, $style, [System.Drawing.GraphicsUnit]::Pixel)
-  $format = [System.Drawing.StringFormat]::GenericTypographic
-  $text = 'lzk'
-  # небольшой отрицательный трекинг -0.045em вручную
-  $tracking = [float](-0.045 * $fontSize)
-  $widths = @()
-  foreach ($ch in $text.ToCharArray()) {
-    $widths += $g.MeasureString([string]$ch, $font, 10000, $format).Width
-  }
-  $totalWidth = ($widths | Measure-Object -Sum).Sum + $tracking * ($text.Length - 1)
-  $capsHeight = $g.MeasureString('l', $font, 10000, $format).Height
-  $metrics = $font.FontFamily.GetCellAscent($style) + $font.FontFamily.GetCellDescent($style)
-  $ascent = $font.FontFamily.GetCellAscent($style) / $metrics * $font.GetHeight($g)
-  $x = [float](($size - $totalWidth) / 2)
-  $y = [float](($size / 2) - $ascent + ($capsHeight * 0.52))
-  $textBrush = New-Object System.Drawing.SolidBrush([System.Drawing.ColorTranslator]::FromHtml('#1B2027'))
+  if ($Monogram) {
+    # маленький favicon: монограмма SW
+    $brush = New-Object System.Drawing.SolidBrush([System.Drawing.ColorTranslator]::FromHtml('#1B2027'))
+    Draw-CenteredLine -Graphics $g -Text $Monogram -Family $family -FontSize ([float]($Size * 0.45)) -Style ([System.Drawing.FontStyle]::Bold) -TrackingEm ([float]-0.03) -CenterX ([float]($Size / 2)) -CenterY ([float]($Size * 0.5)) -Brush $brush
+    $brush.Dispose()
+  } else {
+    # вордмарк: «Step11kk» крупно + «WEATHER» мелкими заглавными с разрядкой
+    $mainBrush = New-Object System.Drawing.SolidBrush([System.Drawing.ColorTranslator]::FromHtml('#1B2027'))
+    $subBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(170, 27, 32, 39))
 
-  for ($i = 0; $i -lt $text.Length; $i++) {
-    $ch = [string]$text[$i]
-    $g.DrawString($ch, $font, $textBrush, $x, $y, $format)
-    $x += $widths[$i] + $tracking
+    $mainY = [float]($Size * (0.5 - 0.075 * $TextScale))
+    $subY = [float]($Size * (0.5 + 0.125 * $TextScale))
+
+    Draw-CenteredLine -Graphics $g -Text 'Step11kk' -Family $family -FontSize ([float]($Size * 0.19 * $TextScale)) -Style ([System.Drawing.FontStyle]::Bold) -TrackingEm ([float]-0.04) -CenterX ([float]($Size / 2)) -CenterY $mainY -Brush $mainBrush
+    Draw-CenteredLine -Graphics $g -Text 'WEATHER' -Family $family -FontSize ([float]($Size * 0.082 * $TextScale)) -Style ([System.Drawing.FontStyle]::Bold) -TrackingEm ([float]0.16) -CenterX ([float]($Size / 2)) -CenterY $subY -Brush $subBrush
+
+    $mainBrush.Dispose()
+    $subBrush.Dispose()
   }
 
   $g.ResetClip()
-  $target = Join-Path $out $fileName
+  $target = Join-Path $out $FileName
   $bmp.Save($target, [System.Drawing.Imaging.ImageFormat]::Png)
 
-  $g.Dispose(); $bmp.Dispose(); $font.Dispose(); $textBrush.Dispose(); $bgBrush.Dispose()
+  $g.Dispose(); $bmp.Dispose(); $bgBrush.Dispose(); $glowBrush.Dispose(); $glowPath.Dispose(); $shadeBrush.Dispose()
 }
 
-New-Icon 192 'icon-192.png' $true 0.36
-New-Icon 512 'icon-512.png' $true 0.36
-New-Icon 512 'icon-maskable-512.png' $false 0.33
-New-Icon 180 'apple-touch-icon.png' $false 0.36
-New-Icon 32 'favicon-32.png' $false 0.38
+New-Icon -Size 192 -FileName 'icon-192.png' -Rounded $true -TextScale 1.0
+New-Icon -Size 512 -FileName 'icon-512.png' -Rounded $true -TextScale 1.0
+New-Icon -Size 512 -FileName 'icon-maskable-512.png' -Rounded $false -TextScale 0.78
+New-Icon -Size 180 -FileName 'apple-touch-icon.png' -Rounded $false -TextScale 1.0
+New-Icon -Size 32 -FileName 'favicon-32.png' -Rounded $false -Monogram 'SW'
 
 Write-Host 'Icons written to' (Resolve-Path $out)

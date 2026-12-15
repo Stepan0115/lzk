@@ -1,9 +1,10 @@
 {
-  "name": "lzk",
+  "name": "step11kk-weather",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "lzk — личный дашборд погоды и совета по одежде",
+  "description": "Step11kk Weather — личный дашборд погоды и совета по одежде",
+  "author": "Step11kk (https://t.me/Step11kk)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

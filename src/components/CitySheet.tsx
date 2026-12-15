@@ -1,8 +1,8 @@
 import { Check, CircleAlert, Inbox, LocateFixed, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { City, GeoResult } from '../types';
-import { geoToCity, reverseGeocode, searchCities } from '../lib/api';
-import { locate } from '../hooks/useGeolocation';
+import { geoToCity, searchCities } from '../lib/api';
+import { locateCity } from '../hooks/useGeolocation';
 import { cn, Modal, Ring } from './ui';
 
 interface CitySheetProps {
@@ -88,11 +88,7 @@ export function CitySheet({ open, onClose, cities, selectedId, onSelect, onAdd, 
     setLocating(true);
     setGeoError(null);
     try {
-      const coords = await locate();
-      const resolved = await reverseGeocode(coords.lat, coords.lon);
-      const city: City = resolved
-        ? { ...resolved, id: 'geo', geo: true, lat: coords.lat, lon: coords.lon }
-        : { id: 'geo', name: 'Моё местоположение', lat: coords.lat, lon: coords.lon, geo: true };
+      const city = await locateCity();
       onAdd(city);
       onClose();
     } catch (error) {
@@ -129,7 +125,7 @@ export function CitySheet({ open, onClose, cities, selectedId, onSelect, onAdd, 
             {query ? (
               <button
                 type="button"
-                className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
+                className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
                 onClick={() => setQuery('')}
                 aria-label="Очистить поиск"
               >

@@ -1,7 +1,7 @@
 {
-  "name": "lzk — погода и одежда",
-  "short_name": "lzk",
-  "description": "Личный дашборд погоды: прогноз, детали, воздух и совет по одежде.",
+  "name": "Step11kk Weather — погода и одежда",
+  "short_name": "Step11kk Weather",
+  "description": "Погода, прогноз и совет по одежде от Step11kk. Автор — by Step11kk (t.me/Step11kk).",
   "lang": "ru",
   "dir": "ltr",
   "start_url": "./",
@@ -10,6 +10,7 @@
   "orientation": "portrait-primary",
   "background_color": "#AEB5BF",
   "theme_color": "#AEB5BF",
+  "categories": ["weather", "utilities"],
   "icons": [
     {
       "src": "./icons/icon-192.png",

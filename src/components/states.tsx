@@ -1,4 +1,5 @@
 import { CircleAlert, CloudOff, RefreshCw, WifiOff } from 'lucide-react';
+import { APP_NAME, AUTHOR_NAME, AUTHOR_URL } from '../lib/brand';
 import { cn, Ring } from './ui';
 
 /* ============================ Skeleton ============================ */
@@ -189,7 +190,19 @@ export function Footer({ updatedAt, fromCache }: FooterProps) {
           Open-Meteo
         </a>
       </p>
-      <p className="caption">lzk · личный дашборд · данные хранятся на устройстве</p>
+      <p className="caption">
+        {APP_NAME} ·{' '}
+        <a
+          className="author-link"
+          href={AUTHOR_URL}
+          target="_blank"
+          rel="noreferrer"
+          title={`Автор приложения ${AUTHOR_NAME} в Telegram`}
+        >
+          by {AUTHOR_NAME}
+        </a>{' '}
+        · данные хранятся на устройстве
+      </p>
     </footer>
   );
 }

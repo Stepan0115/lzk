@@ -32,7 +32,7 @@ export function AirQualityCard({ air, className }: AirQualityCardProps) {
   ];
 
   return (
-    <section className={cn('glass card-pad flex flex-1 flex-col', className)} aria-label="Качество воздуха">
+    <section className={cn('glass card-pad flex min-w-0 flex-1 flex-col', className)} aria-label="Качество воздуха">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="h2">Воздух</h2>
         <span className="caption">Европейский AQI</span>

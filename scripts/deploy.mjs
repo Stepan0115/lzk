@@ -32,7 +32,7 @@ run(dist, 'add', '-A');
 run(
   dist,
   '-c',
-  'user.name=lzk deploy',
+  'user.name=Step11kk Weather deploy',
   '-c',
   'user.email=deploy@users.noreply.github.com',
   'commit',

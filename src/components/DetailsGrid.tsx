@@ -77,7 +77,7 @@ export function DetailsGrid({ forecast, className }: DetailsGridProps) {
   ];
 
   return (
-    <section className={cn(className)} aria-label="Детали погоды">
+    <section className={cn('min-w-0', className)} aria-label="Детали погоды">
       <div className="flex items-baseline justify-between gap-3 px-1">
         <h2 className="h2">Детали</h2>
         <span className="caption">Сейчас</span>
